@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="CGS Launch" />
+  <meta name="theme-color" content="#f7f3ee" />
+  <title>CGS Launch</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Georgia', 'Times New Roman', serif; background: #f7f3ee; color: #2c2018; min-height: 100vh; padding-bottom: env(safe-area-inset-bottom); }
+    #app { padding: 1.5rem 1rem 4rem; max-width: 640px; margin: 0 auto; }
+    .header-row { display: flex; align-items: baseline; gap: 0.6rem; margin-bottom: 0.15rem; flex-wrap: wrap; }
+    h1 { font-size: 1.4rem; font-weight: normal; letter-spacing: 0.02em; }
+    .save-status { font-size: 0.7rem; color: #b5a090; font-family: sans-serif; margin-left: auto; }
+    .save-status.error { color: #c0392b; }
+    .subtitle { font-size: 0.8rem; color: #9a7c65; font-family: sans-serif; margin-bottom: 1.2rem; margin-top: 0.2rem; }
+    .filter-bar { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-bottom: 0.75rem; align-items: center; }
+    .filter-btn { border: 1px solid #c8b8a8; background: transparent; padding: 5px 13px; border-radius: 20px; font-family: inherit; font-size: 0.8rem; color: #5c4033; cursor: pointer; transition: all 0.15s; white-space: nowrap; -webkit-tap-highlight-color: transparent; }
+    .filter-btn.active { background: #7a4f2e; color: #fff; border-color: #7a4f2e; }
+    .cat-header { font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; color: #9a7c65; font-family: sans-serif; margin: 1.5rem 0 0.4rem; padding-bottom: 0.25rem; border-bottom: 1px solid #ddd5c8; display: flex; align-items: center; justify-content: space-between; }
+    .del-cat-btn { background: none; border: none; cursor: pointer; font-size: 0.7rem; color: #c8b8a8; padding: 0 2px; }
+    .card { background: #fffdf9; border: 1px solid #ddd5c8; border-radius: 6px; padding: 0.75rem 1rem; margin-bottom: 0.5rem; display: flex; gap: 0.75rem; align-items: flex-start; transition: opacity 0.2s; }
+    .card.done { opacity: 0.4; }
+    .card:hover { border-color: #b5a090; }
+    .checkbox { width: 20px; height: 20px; margin-top: 1px; accent-color: #7a4f2e; flex-shrink: 0; cursor: pointer; }
+    .card-body { flex: 1; min-width: 0; }
+    .item-text { font-size: 0.95rem; line-height: 1.45; }
+    .item-text.done-text { text-decoration: line-through; color: #aaa; }
+    .item-notes { font-size: 0.78rem; color: #7a6a5a; margin-top: 0.3rem; font-style: italic; cursor: pointer; line-height: 1.4; }
+    .notes-edit-wrap { margin-top: 0.4rem; }
+    .notes-edit { width: 100%; padding: 5px 8px; border: 1px solid #c8b8a8; border-radius: 4px; font-family: inherit; font-size: 0.8rem; background: #fffdf9; color: #2c2018; }
+    .notes-edit-actions { display: flex; gap: 0.5rem; margin-top: 0.3rem; }
+    .text-btn { background: none; border: none; cursor: pointer; font-size: 0.8rem; color: #7a4f2e; font-family: inherit; padding: 0; }
+    .card-actions { display: flex; flex-direction: column; gap: 0.3rem; align-items: center; flex-shrink: 0; }
+    .pri-select { background: none; border: none; font-size: 1rem; cursor: pointer; padding: 0; }
+    .icon-btn { background: none; border: none; cursor: pointer; font-size: 0.8rem; color: #c8b8a8; padding: 2px; -webkit-tap-highlight-color: transparent; }
+    .empty-msg { color: #9a7c65; font-style: italic; font-size: 0.9rem; margin-top: 1rem; }
+    .add-section { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid #ddd5c8; }
+    .add-row { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
+    .add-text { flex: 1; min-width: 160px; padding: 8px 10px; border: 1px solid #c8b8a8; border-radius: 4px; font-family: inherit; font-size: 0.9rem; background: #fffdf9; color: #2c2018; }
+    .add-text:focus { outline: none; border-color: #7a4f2e; }
+    select { padding: 7px 8px; border: 1px solid #c8b8a8; border-radius: 4px; font-family: inherit; font-size: 0.85rem; background: #fffdf9; color: #2c2018; }
+    .add-btn { background: #7a4f2e; color: white; border: none; border-radius: 4px; padding: 8px 16px; font-family: inherit; font-size: 0.9rem; cursor: pointer; white-space: nowrap; }
+    .new-cat-row { display: flex; gap: 0.4rem; align-items: center; margin-top: 0.5rem; }
+    .new-cat-input { flex: 1; padding: 7px 8px; border: 1px solid #7a4f2e; border-radius: 4px; font-family: inherit; font-size: 0.85rem; background: #fffdf9; color: #2c2018; }
+    .new-cat-btn { background: #7a4f2e; color: white; border: none; border-radius: 4px; padding: 7px 12px; font-family: inherit; font-size: 0.8rem; cursor: pointer; }
+    .cancel-btn { background: none; border: 1px dashed #c8b8a8; color: #9a7c65; border-radius: 4px; padding: 7px 10px; font-family: inherit; font-size: 0.8rem; cursor: pointer; }
+  </style>
+</head>
+<body>
+<div id="app">
+  <div class="header-row">
+    <h1>✝ CGS Launch</h1>
+    <span class="save-status" id="save-status">✓ saved</span>
+  </div>
+  <div class="subtitle" id="subtitle"></div>
+  <div class="filter-bar" id="filter-bar"></div>
+  <div id="items-container"></div>
+  <div class="add-section">
+    <div class="add-row">
+      <input class="add-text" id="new-text" type="text" placeholder="New action item…" />
+      <select id="new-cat"></select>
+      <select id="new-pri">
+        <option value="high">🔴 High</option>
+        <option value="medium" selected>🟡 Medium</option>
+        <option value="low">🟢 Low</option>
+      </select>
+      <button class="add-btn" id="add-btn">Add</button>
+    </div>
+    <div class="new-cat-row" id="new-cat-row" style="display:none">
+      <input class="new-cat-input" id="new-cat-input" type="text" placeholder="Category name…" />
+      <button class="new-cat-btn" id="create-cat-btn">Create</button>
+      <button class="cancel-btn" id="cancel-cat-btn">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const DEFAULT_CATEGORIES = ["People & Coordination","Atrium Setup","Materials","Formation","Families & Enrollment","Liturgical Life","Finance & Logistics"];
+const SEED_ITEMS = [
+  { id:"1", text:"Ask the Whitney family about their date preference", category:"People & Coordination", priority:"high", done:false, notes:"Also ask if anyone wants to help" },
+  { id:"2", text:"Respond to Rachel with our date preference", category:"People & Coordination", priority:"high", done:false, notes:"" },
+  { id:"3", text:"Visit Sts. Peter & Paul atrium to take stock of what they have", category:"Atrium Setup", priority:"high", done:false, notes:"Inventory what's present and what's missing" },
+  { id:"4", text:"Add deisis with candles to the SSPP atrium", category:"Atrium Setup", priority:"medium", done:false, notes:"" },
+  { id:"5", text:"Rewrite album pages obtained from St. John's", category:"Materials", priority:"medium", done:false, notes:"" },
+  { id:"6", text:"Review existing album and re-read books", category:"Formation", priority:"medium", done:false, notes:"Personal preparation" },
+  { id:"7", text:"Ask Father for names of vestments and liturgical items", category:"Materials", priority:"medium", done:false, notes:"Needed before creating materials" },
+  { id:"8", text:"Create lesson materials", category:"Materials", priority:"medium", done:false, notes:"Needs to be broken down — pending atrium inventory and vestment names" },
+  { id:"9", text:"Acquire icons for each lesson", category:"Materials", priority:"low", done:false, notes:"Dependent on finalized lesson list" },
+];
+const PRIOORDER = {high:0,medium:1,low:2};
+const ITEMS_KEY = "cgs-items";
+const CATS_KEY = "cgs-cats";
+
+let items=[], categories=[...DEFAULT_CATEGORIES], filter="All", showDone=false, editingId=null, saveTimer=null;
+
+function load() {
+  try {
+    const si=localStorage.getItem(ITEMS_KEY), sc=localStorage.getItem(CATS_KEY);
+    items = si ? JSON.parse(si) : SEED_ITEMS.map(i=>({...i}));
+    categories = sc ? JSON.parse(sc) : [...DEFAULT_CATEGORIES];
+  } catch(e) { items=SEED_ITEMS.map(i=>({...i})); categories=[...DEFAULT_CATEGORIES]; }
+}
+
+function save() {
+  clearTimeout(saveTimer);
+  setStatus("saving…");
+  saveTimer = setTimeout(() => {
+    try {
+      localStorage.setItem(ITEMS_KEY, JSON.stringify(items));
+      localStorage.setItem(CATS_KEY, JSON.stringify(categories));
+      setStatus("✓ saved");
+    } catch(e) { setStatus("⚠ save failed", true); }
+  }, 300);
+}
+
+function setStatus(msg, err) {
+  const el=document.getElementById("save-status");
+  el.textContent=msg; el.className="save-status"+(err?" error":"");
+}
+
+function render() {
+  renderFilters(); renderItems(); renderCatSelect();
+  document.getElementById("subtitle").textContent=`${items.filter(i=>i.done).length} of ${items.length} complete`;
+}
+
+function renderFilters() {
+  const bar=document.getElementById("filter-bar"); bar.innerHTML="";
+  ["All",...categories].forEach(cat=>{
+    const btn=document.createElement("button");
+    btn.className="filter-btn"+(filter===cat?" active":""); btn.textContent=cat;
+    btn.onclick=()=>{filter=cat;render();}; bar.appendChild(btn);
+  });
+  const d=document.createElement("button");
+  d.className="filter-btn"+(showDone?" active":""); d.textContent=showDone?"Hide done":"Show done"; d.style.marginLeft="auto";
+  d.onclick=()=>{showDone=!showDone;render();}; bar.appendChild(d);
+}
+
+function renderItems() {
+  const container=document.getElementById("items-container"); container.innerHTML="";
+  const visible=items.filter(i=>showDone?true:!i.done).filter(i=>filter==="All"||i.category===filter);
+  let hasAny=false;
+  categories.forEach(cat=>{
+    const ci=visible.filter(i=>i.category===cat).sort((a,b)=>PRIOORDER[a.priority]-PRIOORDER[b.priority]);
+    if(!ci.length) return; hasAny=true;
+    const hdr=document.createElement("div"); hdr.className="cat-header";
+    const lbl=document.createElement("span"); lbl.textContent=cat; hdr.appendChild(lbl);
+    if(!DEFAULT_CATEGORIES.includes(cat)){
+      const d=document.createElement("button"); d.className="del-cat-btn"; d.textContent="✕";
+      d.onclick=()=>deleteCat(cat); hdr.appendChild(d);
+    }
+    container.appendChild(hdr);
+    ci.forEach(item=>container.appendChild(makeCard(item)));
+  });
+  if(!hasAny){const p=document.createElement("p");p.className="empty-msg";p.textContent='Nothing here — add items below or toggle "Show done."';container.appendChild(p);}
+}
+
+function makeCard(item) {
+  const card=document.createElement("div"); card.className="card"+(item.done?" done":"");
+  const cb=document.createElement("input"); cb.type="checkbox"; cb.className="checkbox"; cb.checked=item.done;
+  cb.onchange=()=>{item.done=cb.checked;save();render();};
+  const body=document.createElement("div"); body.className="card-body";
+  const txt=document.createElement("div"); txt.className="item-text"+(item.done?" done-text":""); txt.textContent=item.text; body.appendChild(txt);
+  if(editingId===item.id){
+    const wrap=document.createElement("div"); wrap.className="notes-edit-wrap";
+    const inp=document.createElement("input"); inp.type="text"; inp.className="notes-edit"; inp.value=item.notes||""; inp.placeholder="Notes…";
+    inp.onkeydown=e=>{if(e.key==="Enter"){item.notes=inp.value;editingId=null;save();render();}if(e.key==="Escape"){editingId=null;render();}};
+    const acts=document.createElement("div"); acts.className="notes-edit-actions";
+    const sv=document.createElement("button"); sv.className="text-btn"; sv.textContent="save"; sv.onclick=()=>{item.notes=inp.value;editingId=null;save();render();};
+    const cn=document.createElement("button"); cn.className="text-btn"; cn.textContent="cancel"; cn.style.color="#9a7c65"; cn.onclick=()=>{editingId=null;render();};
+    acts.appendChild(sv); acts.appendChild(cn); wrap.appendChild(inp); wrap.appendChild(acts); body.appendChild(wrap);
+    setTimeout(()=>inp.focus(),0);
+  } else if(item.notes){
+    const n=document.createElement("div"); n.className="item-notes"; n.textContent=item.notes;
+    n.onclick=()=>{editingId=item.id;render();}; body.appendChild(n);
+  }
+  const actions=document.createElement("div"); actions.className="card-actions";
+  const ps=document.createElement("select"); ps.className="pri-select";
+  [["high","🔴"],["medium","🟡"],["low","🟢"]].forEach(([v,l])=>{const o=document.createElement("option");o.value=v;o.textContent=l;if(v===item.priority)o.selected=true;ps.appendChild(o);});
+  ps.onchange=()=>{item.priority=ps.value;save();render();};
+  const eb=document.createElement("button"); eb.className="icon-btn"; eb.textContent="✏️"; eb.onclick=()=>{editingId=item.id;render();};
+  const db=document.createElement("button"); db.className="icon-btn"; db.textContent="✕"; db.onclick=()=>{if(confirm("Delete this item?")){items=items.filter(i=>i.id!==item.id);save();render();}};
+  actions.appendChild(ps); actions.appendChild(eb); actions.appendChild(db);
+  card.appendChild(cb); card.appendChild(body); card.appendChild(actions);
+  return card;
+}
+
+function renderCatSelect() {
+  const sel=document.getElementById("new-cat"); if(!sel)return;
+  const cur=sel.value; sel.innerHTML="";
+  categories.forEach(cat=>{const o=document.createElement("option");o.value=cat;o.textContent=cat;if(cat===cur)o.selected=true;sel.appendChild(o);});
+  const no=document.createElement("option"); no.value="__new__"; no.textContent="+ New category…"; sel.appendChild(no);
+}
+
+function deleteCat(cat){
+  if(!confirm(`Delete "${cat}"? Items in it will move to Materials.`))return;
+  items=items.map(i=>i.category===cat?{...i,category:"Materials"}:i);
+  categories=categories.filter(c=>c!==cat);
+  if(filter===cat)filter="All";
+  save(); render();
+}
+
+document.getElementById("add-btn").onclick=doAdd;
+document.getElementById("new-text").onkeydown=e=>{if(e.key==="Enter")doAdd();};
+document.getElementById("new-cat").onchange=function(){if(this.value==="__new__"){document.getElementById("new-cat-row").style.display="flex";document.getElementById("new-cat-input").focus();}};
+document.getElementById("create-cat-btn").onclick=doCreateCat;
+document.getElementById("new-cat-input").onkeydown=e=>{if(e.key==="Enter")doCreateCat();if(e.key==="Escape")cancelNewCat();};
+document.getElementById("cancel-cat-btn").onclick=cancelNewCat;
+
+function doAdd(){
+  const text=document.getElementById("new-text").value.trim(); if(!text)return;
+  const cat=document.getElementById("new-cat").value, pri=document.getElementById("new-pri").value;
+  items.push({id:String(Date.now()),text,category:cat,priority:pri,done:false,notes:""});
+  document.getElementById("new-text").value=""; save(); render();
+}
+function doCreateCat(){
+  const name=document.getElementById("new-cat-input").value.trim();
+  if(name&&!categories.includes(name)){categories.push(name);save();}
+  document.getElementById("new-cat-row").style.display="none"; document.getElementById("new-cat-input").value="";
+  render(); setTimeout(()=>{const s=document.getElementById("new-cat");if(s&&name)s.value=name;},50);
+}
+function cancelNewCat(){document.getElementById("new-cat-row").style.display="none";document.getElementById("new-cat-input").value="";renderCatSelect();}
+
+load(); render();
+</script>
+</body>
+</html>
